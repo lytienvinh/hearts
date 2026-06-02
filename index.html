@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>VY ❤️</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#000;
+    overflow:hidden;
+}
+
+canvas{
+    display:block;
+}
+
+#text{
+    position:absolute;
+    top:48%;
+    left:50%;
+    transform:translate(-50%,-50%);
+
+    font-size:110px;
+    font-family:'Great Vibes',cursive;
+
+    color:#ffffff;
+
+    text-shadow:
+    0 0 10px #fff,
+    0 0 20px #fff,
+    0 0 40px #fff,
+    0 0 80px #fff;
+
+    z-index:10;
+}
+
+#sub{
+    position:absolute;
+    top:58%;
+    left:50%;
+    transform:translateX(-50%);
+
+    color:#ff5c7c;
+
+    font-size:18px;
+    letter-spacing:3px;
+
+    text-shadow:
+    0 0 10px #ff5c7c,
+    0 0 20px #ff5c7c,
+    0 0 40px #ff5c7c;
+
+    z-index:10;
+}
+
+@media(max-width:768px){
+
+    #text{
+        font-size:75px;
+    }
+
+    #sub{
+        top:56%;
+        font-size:14px;
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="text">VY</div>
+<div id="sub">❤ FOREVER ❤</div>
+
+<canvas id="canvas"></canvas>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+resize();
+window.addEventListener("resize", resize);
+
+const particles = [];
+
+function heart(t){
+
+    return{
+        x:16*Math.pow(Math.sin(t),3),
+
+        y:
+        13*Math.cos(t)
+        -5*Math.cos(2*t)
+        -2*Math.cos(3*t)
+        -Math.cos(4*t)
+    };
+}
+
+for(let i=0;i<2800;i++){
+
+    let t = Math.random()*Math.PI*2;
+
+    let p = heart(t);
+
+    let r = Math.random();
+
+    particles.push({
+
+        x:p.x*r,
+        y:p.y*r,
+
+        size:Math.random()*2+0.5,
+
+        alpha:Math.random(),
+
+        speed:Math.random()*0.03,
+
+        twinkle:Math.random()*0.02
+
+    });
+
+}
+
+const stars=[];
+
+for(let i=0;i<120;i++){
+
+    stars.push({
+
+        x:Math.random()*window.innerWidth,
+        y:Math.random()*window.innerHeight,
+        size:Math.random()*2,
+        alpha:Math.random()
+
+    });
+
+}
+
+let time = 0;
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    time += 0.03;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    stars.forEach(star=>{
+
+        star.alpha += (Math.random()-0.5)*0.05;
+
+        if(star.alpha < 0) star.alpha = 0;
+        if(star.alpha > 1) star.alpha = 1;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            star.x,
+            star.y,
+            star.size,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle=`rgba(255,80,100,${star.alpha})`;
+
+        ctx.fill();
+
+    });
+
+    let pulse = 1 + 0.08*Math.sin(time*3);
+
+    particles.forEach(p=>{
+
+        p.alpha += p.speed;
+
+        if(p.alpha > 1){
+            p.alpha = 0;
+        }
+
+        let scale =
+        Math.min(canvas.width,canvas.height)
+        *0.018
+        *pulse;
+
+        let x =
+        canvas.width/2 +
+        p.x*scale;
+
+        let y =
+        canvas.height/2 -
+        p.y*scale;
+
+        ctx.beginPath();
+
+        ctx.arc(
+            x,
+            y,
+            p.size,
+            0,
+            Math.PI*2
+        );
+
+        ctx.fillStyle =
+        `rgba(255,40,80,${p.alpha})`;
+
+        ctx.shadowColor="#ff3355";
+        ctx.shadowBlur=20;
+
+        ctx.fill();
+
+    });
+
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
